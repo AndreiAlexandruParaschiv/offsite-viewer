@@ -229,9 +229,10 @@ export const resolveOpportunityDate = (opportunities: SpacecatOpportunity[]): st
 // Pulls the LLM-usage block off an opportunity. The live LLMO API nests it at
 // data.fullAnalysis.opportunity.llmUsage — mystique stamps it onto the BO
 // JSON's opportunity, which Spacecat stores under data.fullAnalysis (verified
-// against real reddit/youtube/cited opportunities, 2026-07-28; wikipedia has
-// none). The top-level / data.llmUsage reads are kept as harmless fallbacks in
-// case the shape ever flattens. Returns undefined unless all three fields are
+// against real reddit/youtube/cited opportunities, 2026-07-28; linkedin is
+// stamped the same way by the offsite core; wikipedia has none). The top-level
+// / data.llmUsage reads are kept as harmless fallbacks in case the shape ever
+// flattens. Returns undefined unless all three fields are
 // present and finite, so a partial/garbage payload never renders as bogus
 // zeros.
 export const extractLlmUsage = (opportunity: SpacecatOpportunity): LlmUsage | undefined => {
@@ -268,7 +269,8 @@ export interface QaVerdict {
   rateDetermined: boolean;
 }
 
-// Reads the qaVerdict stamped by the mystique QA gate (Reddit, YouTube, Cited).
+// Reads the qaVerdict stamped by the mystique QA gate (Reddit, YouTube, Cited,
+// LinkedIn).
 // Mirrors extractLlmUsage: the gate writes to bo_json["opportunity"]["qaVerdict"],
 // which Spacecat stores under data.fullAnalysis.opportunity. Top-level fallbacks
 // are kept for resilience if the shape ever changes.
@@ -550,6 +552,7 @@ const LLM_USAGE_CSV_SOURCES: Array<[SourceKey, string]> = [
   ['reddit', 'Reddit'],
   ['youtube', 'YouTube'],
   ['cited', 'Cited'],
+  ['linkedin', 'LinkedIn'],
 ];
 
 const csvEscape = (value: string | number) => {
@@ -593,18 +596,8 @@ export const toCsv = (dataset: DashboardDataset) => {
     'Region source',
     'Region accepted (audit)',
     'Semrush',
-    'Reddit',
-    'Reddit date',
-    'YouTube',
-    'YouTube date',
-    'Cited',
-    'Cited date',
-    'Wikipedia',
-    'Wikipedia date',
-    'Reddit opportunity ID',
-    'YouTube opportunity ID',
-    'Cited opportunity ID',
-    'Wikipedia opportunity ID',
+    ...sourceEntries.flatMap(([, source]) => [source.label, `${source.label} date`]),
+    ...sourceEntries.map(([, source]) => `${source.label} opportunity ID`),
     'Load error',
     'Generated at',
     'Week of year',
@@ -641,18 +634,11 @@ export const toCsv = (dataset: DashboardDataset) => {
         return accepted === undefined ? '' : accepted ? 'yes' : 'no';
       })(),
       row.hasSemrush === undefined ? '' : row.hasSemrush ? 'yes' : 'no',
-      row.indicators.reddit,
-      row.opportunityDates.reddit,
-      row.indicators.youtube,
-      row.opportunityDates.youtube,
-      row.indicators.cited,
-      row.opportunityDates.cited,
-      row.indicators.wikipedia,
-      row.opportunityDates.wikipedia,
-      row.opportunityIds.reddit,
-      row.opportunityIds.youtube,
-      row.opportunityIds.cited,
-      row.opportunityIds.wikipedia,
+      ...sourceEntries.flatMap(([sourceKey]) => [
+        row.indicators[sourceKey],
+        row.opportunityDates[sourceKey],
+      ]),
+      ...sourceEntries.map(([sourceKey]) => row.opportunityIds[sourceKey]),
       row.loadError ?? '',
       dataset.generatedAt,
       weekOfYear,
@@ -673,7 +659,8 @@ export const toCsv = (dataset: DashboardDataset) => {
   // TOTALS row: sum every numeric (LLM) column across the exported rows; the
   // leading descriptive columns are left blank apart from the "TOTALS" label.
   const grandTotal = getLlmUsageTotal(dataset.rows);
-  const leadingBlankColumns = 24; // columns between "TOTALS" and the first LLM column
+  const firstLlmColumn = headers.findIndex((header) => header.endsWith(' LLM calls'));
+  const leadingBlankColumns = firstLlmColumn - 1; // "TOTALS" occupies the first column
   const totalsRow: Array<string | number> = [
     'TOTALS',
     ...Array<string>(leadingBlankColumns).fill(''),

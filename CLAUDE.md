@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A single-page React viewer for LLMO offsite opportunity coverage (Reddit, YouTube, Cited, Wikipedia) across Spacecat sites. It talks directly to the production LLMO API from the browser using a user-pasted IMS/Spacecat bearer token — no backend of its own.
+A single-page React viewer for LLMO offsite opportunity coverage (Reddit, YouTube, Cited, LinkedIn, Wikipedia) across Spacecat sites. It talks directly to the production LLMO API from the browser using a user-pasted IMS/Spacecat bearer token — no backend of its own.
 
 ## Commands
 
@@ -32,6 +32,6 @@ Data flow, in order, is implemented across three layers:
 
 3. **`src/App.tsx`** — orchestration and UI shell. Loads all sites, filters to LLMO sites, then fetches opportunities/entitlements per site via `mapWithConcurrency` (`src/utils/concurrency.ts`, concurrency limit 8) with live progress text. Entitlements are cached per `organizationId` within a single load. Base URL and token are persisted to `sessionStorage` only (`offsite-viewer.baseUrl`, `offsite-viewer.token`) — never persisted longer-term, never logged. Only `paid` + `trial` rows are rendered/exported; `free` rows are computed but intentionally hidden.
 
-When adding a new offsite source (beyond reddit/youtube/cited/wikipedia), extend `OPPORTUNITY_SOURCES` in `src/types.ts` — `CustomerTable`, the overview metrics, and CSV export all derive their columns from that map, so no other file needs a source list.
+When adding a new offsite source, extend `OPPORTUNITY_SOURCES` in `src/types.ts`. Most UI surfaces derive their columns from that map; update the LLM-usage CSV allowlist in `src/utils/dashboard.ts` when the source carries usage data.
 
 When changing which sites count as "internal test" paid customers, edit `INTERNAL_TEST_PAID_CUSTOMERS` in `src/utils/dashboard.ts`.

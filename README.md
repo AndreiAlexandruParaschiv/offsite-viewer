@@ -1,6 +1,6 @@
 # Offsite Opportunities Viewer
 
-Viewer for LLMO offsite opportunity coverage across Reddit, YouTube, Cited, and Wikipedia.
+Viewer for LLMO offsite opportunity coverage across Reddit, YouTube, Cited, LinkedIn, and Wikipedia.
 
 ## Run locally
 
@@ -32,6 +32,7 @@ The viewer:
   - `reddit-analysis`
   - `youtube-analysis`
   - `cited-analysis`
+  - `offsite-linkedin-analysis`
   - `wikipedia-analysis`
 - treats `NEW` opportunities as visible/green
 - shows `IGNORED` opportunities as ignored/yellow when no visible opportunity exists

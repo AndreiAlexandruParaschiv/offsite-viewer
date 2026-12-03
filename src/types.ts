@@ -1,7 +1,7 @@
 export const API_DEFAULT_BASE_URL = 'https://llmo.experiencecloud.live/api/v1';
 
-// cadence is the audit's actual run schedule — reddit/youtube/cited run
-// weekly, wikipedia runs monthly. Mixing cadences together in an "audit
+// cadence is the audit's actual run schedule — reddit/youtube/cited/linkedin
+// run weekly, wikipedia runs monthly. Mixing cadences together in an "audit
 // coverage" count skews it, since a monthly source will always look
 // under-run next to weekly ones over the same window.
 export const OPPORTUNITY_SOURCES = {
@@ -21,6 +21,12 @@ export const OPPORTUNITY_SOURCES = {
     key: 'cited',
     label: 'Cited',
     opportunityType: 'cited-analysis',
+    cadence: 'weekly',
+  },
+  linkedin: {
+    key: 'linkedin',
+    label: 'LinkedIn',
+    opportunityType: 'offsite-linkedin-analysis',
     cadence: 'weekly',
   },
   wikipedia: {
@@ -95,7 +101,7 @@ export interface SpacecatSuggestion {
 
 // Per-opportunity LLM spend, stamped by mystique into the opportunity JSON
 // (opportunity.llmUsage) for the run that produced it. Present only for
-// reddit/youtube/cited — wikipedia opportunities are never tracked. Cost is
+// reddit/youtube/cited/linkedin — wikipedia opportunities are never tracked. Cost is
 // litellm-priced and best-effort (0 for models missing from litellm's price
 // table, even with non-zero tokens; reddit slightly undercounts), so it's an
 // estimate, not a billing figure.

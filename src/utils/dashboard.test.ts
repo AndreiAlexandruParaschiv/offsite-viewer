@@ -106,6 +106,7 @@ describe('dashboard transforms', () => {
         opportunity('reddit-analysis', 'NEW'),
         opportunity('youtube-analysis', 'IGNORED'),
         opportunity('cited-analysis', 'RESOLVED'),
+        opportunity('offsite-linkedin-analysis', 'NEW'),
         opportunity('wikipedia-analysis', 'NEW'),
       ],
     });
@@ -115,12 +116,14 @@ describe('dashboard transforms', () => {
       reddit: 'visible',
       youtube: 'ignored',
       cited: 'missing',
+      linkedin: 'visible',
       wikipedia: 'visible',
     });
     expect(getOverviewCounts([row])).toEqual({
       reddit: 1,
       youtube: 0,
       cited: 0,
+      linkedin: 1,
       wikipedia: 1,
     });
   });
@@ -211,11 +214,13 @@ describe('buildSiteRow — allOpportunitiesBySource', () => {
       opportunity('reddit-analysis', 'NEW', 'r1'),
       opportunity('reddit-analysis', 'IGNORED', 'r2'),
       opportunity('cited-analysis', 'NEW', 'c1'),
+      opportunity('offsite-linkedin-analysis', 'NEW', 'l1'),
     ];
     const row = buildSiteRow({ site, opportunities: opps, entitlements: [] });
     expect(row.allOpportunitiesBySource.reddit).toHaveLength(2);
     expect(row.allOpportunitiesBySource.reddit.map((o) => o.id)).toEqual(['r1', 'r2']);
     expect(row.allOpportunitiesBySource.cited).toHaveLength(1);
+    expect(row.allOpportunitiesBySource.linkedin).toHaveLength(1);
     expect(row.allOpportunitiesBySource.youtube).toHaveLength(0);
     expect(row.allOpportunitiesBySource.wikipedia).toHaveLength(0);
   });
@@ -250,8 +255,8 @@ describe('toCsvHealthSummary', () => {
     const row = buildSiteRow({ site, opportunities: opps, entitlements: [] });
     const csv = toCsvHealthSummary([row], '2026-08-12T00:00:00.000Z');
     const lines = csv.split('\n');
-    // header + 4 source rows + metadata = 6
-    expect(lines).toHaveLength(6);
+    // header + 5 source rows + metadata = 7
+    expect(lines).toHaveLength(7);
     expect(lines[0]).toContain('Source');
     expect(lines[0]).toContain('NEW');
     const citedLine = lines.find((l) => l.startsWith('Cited'));
@@ -263,15 +268,16 @@ describe('toCsvHealthSummary', () => {
     expect(typeof csv).toBe('string');
   });
 
-  it('includes all four sources as rows', () => {
+  it('includes all five sources as rows', () => {
     const csv = toCsvHealthSummary([], '2026-08-12T00:00:00.000Z');
     const lines = csv.split('\n');
-    // header + 4 source rows + metadata = 6
-    expect(lines).toHaveLength(6);
-    const sourceLabels = lines.slice(1, 5).map((l) => l.split(',')[0]);
+    // header + 5 source rows + metadata = 7
+    expect(lines).toHaveLength(7);
+    const sourceLabels = lines.slice(1, 6).map((l) => l.split(',')[0]);
     expect(sourceLabels).toContain('Reddit');
     expect(sourceLabels).toContain('YouTube');
     expect(sourceLabels).toContain('Cited');
+    expect(sourceLabels).toContain('LinkedIn');
     expect(sourceLabels).toContain('Wikipedia');
   });
 
@@ -284,8 +290,8 @@ describe('toCsvHealthSummary', () => {
   it('returns all-zero counts for an empty rows array', () => {
     const csv = toCsvHealthSummary([], '2026-08-12T00:00:00.000Z');
     const lines = csv.split('\n');
-    // Each source data row (lines 1-4): Source,0,0,0,0,0,0
-    for (const line of lines.slice(1, 5)) {
+    // Each source data row (lines 1-5): Source,0,0,0,0,0,0
+    for (const line of lines.slice(1, 6)) {
       const cells = line.split(',');
       // NEW, IGNORED, PRODUCED, NOT_PRODUCED, TOTAL, COST_USD all 0
       expect(cells.slice(1)).toEqual(['0', '0', '0', '0', '0', '0']);
@@ -378,12 +384,13 @@ describe('toCsvSitesTable', () => {
     expect(header).toContain('Region');
   });
 
-  it('includes all four source columns in the header', () => {
+  it('includes all five source columns in the header', () => {
     const csv = toCsvSitesTable({ rows: [], generatedAt: '2026-08-12T00:00:00.000Z' });
     const header = csv.split('\n')[0];
     expect(header).toContain('Reddit');
     expect(header).toContain('YouTube');
     expect(header).toContain('Cited');
+    expect(header).toContain('LinkedIn');
     expect(header).toContain('Wikipedia');
   });
 
