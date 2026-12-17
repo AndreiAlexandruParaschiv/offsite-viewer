@@ -62,7 +62,7 @@ function CountingRulesBox({ onClose, wrapRef }: { onClose: () => void; wrapRef: 
 
       <section className="counting-rules-box__section">
         <h4>Hallucination rate</h4>
-        <p>Read directly from the quality gate verdict: <code>flagged items ÷ items evaluated</code> per opportunity (URLs for Cited, videos for YouTube, threads for Reddit). The summary aggregates as a weighted average by items evaluated across the filtered range. Undetermined runs and Wikipedia (no gate) are excluded.</p>
+        <p>Read directly from the quality gate verdict: <code>flagged items ÷ items evaluated</code> per opportunity (URLs for Cited, videos for YouTube, threads for Reddit, posts for LinkedIn). The summary aggregates as a weighted average by items evaluated across the filtered range. Undetermined runs and Wikipedia (no gate) are excluded.</p>
         <div className="counting-rules-box__example">
           <span className="counting-rules-box__example-label">Thresholds</span>
           <span className="hallucination-threshold hallucination-threshold--ok">● &lt; 10% — healthy</span>
