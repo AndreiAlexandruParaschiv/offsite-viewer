@@ -77,8 +77,8 @@ describe('dashboard transforms', () => {
   it('classifies an exported customer with LLMO config as Paid', () => {
     const candidate = {
       ...site,
-      id: '5f85a04a-166b-4efb-aeed-bc11b98599a9',
-      baseURL: 'https://ie.edu',
+      id: '019f9003-90dc-7654-ba5f-ee7147db60a1',
+      baseURL: 'https://oerproject.com',
     };
     const paid = [{
       id: 'ent-1', organizationId: 'org-1', productCode: 'LLMO', tier: 'PAID',
@@ -94,8 +94,8 @@ describe('dashboard transforms', () => {
   it('classifies a newly included organization-export site as Paid when viewer gates pass', () => {
     const candidate = {
       ...site,
-      id: '01a01503-bea1-715a-96bb-b68a00805906',
-      baseURL: 'https://uk.trex.com',
+      id: '01a209d0-48b9-7369-948c-96caccb5b1b9',
+      baseURL: 'https://colgatepalmolive.ch/fr-ch',
     };
     const paid = [{
       id: 'ent-1', organizationId: 'org-1', productCode: 'LLMO', tier: 'PAID',
@@ -110,7 +110,7 @@ describe('dashboard transforms', () => {
   });
 
   it('keeps a site removed from the latest export in Trial despite its PAID organization', () => {
-    const candidate = { ...site, id: '01a159bb-ba7e-7fe0-a53b-8a7a8c5bd21d' };
+    const candidate = { ...site, id: '5f85a04a-166b-4efb-aeed-bc11b98599a9' };
     const paid = [{
       id: 'ent-1', organizationId: 'org-1', productCode: 'LLMO', tier: 'PAID',
     }];
